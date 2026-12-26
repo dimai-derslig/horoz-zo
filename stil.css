@@ -52,8 +52,10 @@ svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-lin
 body:not(.zengin) .kel{display:none}
 .kel:hover,.kel:focus-visible,.kel.acik{background:rgba(255,203,61,.6);mix-blend-mode:multiply}
 .altcizgi .kel{border-bottom:2px dotted var(--ibik)}
-.kel.okunan{background:var(--civciv);mix-blend-mode:multiply}
-.koyu .kel:hover,.koyu .kel.acik,.koyu .kel.okunan,.koyu .kel:focus-visible{mix-blend-mode:normal;background:rgba(255,203,61,.42)}
+.iz{position:absolute;border-radius:4px;pointer-events:none}
+body:not(.zengin) .iz{display:none}
+.kel.okunan,.iz.okunan{background:var(--civciv);mix-blend-mode:multiply}
+.koyu .kel:hover,.koyu .kel.acik,.koyu .okunan,.koyu .kel:focus-visible{mix-blend-mode:normal;background:rgba(255,203,61,.42)}
 .koyu.altcizgi .kel,.altcizgi .koyu .kel{border-color:#fff}
 .anlam{position:absolute;z-index:6;width:min(300px,84%);background:#fff;border:3px solid var(--yesil);border-radius:14px;padding:12px 16px 10px;font-size:17px;line-height:1.4}
 .anlam b{display:block;color:var(--yesil);font-size:21px}
@@ -148,3 +150,4 @@ audio{width:100%;margin-top:12px}
   .karne li{grid-template-columns:120px 1fr 44px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ayrac{transition:none}}
+.koyu .iz.okunan{background:rgba(255,203,61,.2);outline:2px solid var(--civciv);outline-offset:1px}

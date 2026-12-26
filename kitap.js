@@ -14,9 +14,10 @@ function icerik(i,sade){
   if(i>=SON)return'<div class="son"><img class="zengin-son" src="kr/zo_gozluksuz.webp" alt=""><h2 class="zengin-son">Hikâye bitti. Neler kaldı aklında?</h2><button type="button" class="git zengin-son" data-is="sorular" style="--r:var(--ibik)">Soruları aç</button></div>';
   var h='<img src="'+yol(i)+'" alt="'+(V.metin[i]?esc(V.metin[i]):yaz(i))+'">';
   if(!sade&&V.kelime[i])h+=V.kelime[i].map(function(w,n){return'<button type="button" class="kel" data-n="'+n+'" aria-label="'+esc(w[0])+', anlamı" style="left:'+w[2]+"%;top:"+w[3]+"%;width:"+w[4]+"%;height:"+w[5]+'%"></button>';}).join("");
+  if(!sade&&V.kutu[i])h+=V.kutu[i].map(function(w,n){return'<span class="iz" data-n="'+n+'" style="left:'+w[0]+"%;top:"+w[1]+"%;width:"+w[2]+"%;height:"+w[3]+'%"></span>';}).join("");   /* yalnız okunan kelimeyi göstermek için */
   return h;
 }
-function koy(el,i){el.innerHTML=icerik(i);el.dataset.i=i;el.classList.toggle("koyu",i===4||i===5);}
+function koy(el,i){el.innerHTML=icerik(i);el.dataset.i=i;el.classList.toggle("koyu",[4,5,11,22,31,33,36].indexOf(i)>=0);}
 function ciz(){
   var a=acik(yer);
   $("kitap").classList.toggle("kapali",a.length===1);$("kitap").classList.toggle("tekli",tekli.matches);
@@ -111,7 +112,7 @@ function serit(){
 
 /* ---------- seslendirme ---------- */
 function isaret(i,n){[].forEach.call(document.querySelectorAll(".okunan"),function(x){x.classList.remove("okunan");});
-  var b=n>=0&&document.querySelector('.yaprak[data-i="'+i+'"] .kel[data-n="'+n+'"]');if(b)b.classList.add("okunan");}
+  var b=n>=0&&document.querySelector('.yaprak[data-i="'+i+'"] [data-n="'+n+'"]');if(b)b.classList.add("okunan");}
 function sus(){sira=[];if(ses){var a=ses;ses=null;a.pause();isaret(0,-1);ayraclar();}}
 function cal(){
   var i=sira.shift();if(i==null){ses=null;isaret(0,-1);ayraclar();return;}
@@ -220,7 +221,7 @@ function sorular(){
 /* ---------- alttaki anlatım ---------- */
 var e=V.sayi;
 $("okuma").innerHTML=[
-  [2,"50% 14%","r-ses","Sayfalar sesleniyor","Hikâyeyi bir anlatıcı okur, Obur Civciv kendi sesiyle bağırır, ZO gerçekten öter. Okunan kelime sayfada işaretlenir. Kapak ve ilk "+(e.ses-1)+" sayfa seslendirildi.","ses","Kapaktan dinle",0],
+  [2,"50% 14%","r-ses","Sayfalar sesleniyor","Kitabın tamamını bir anlatıcı okur; ZO, Bilge Horoz, Obur Civciv ve Lili kendi sesleriyle konuşur, ZO gerçekten öter. Okunan kelime sayfada işaretlenir.","ses","Kapaktan dinle",0],
   [3,"50% 0%","r-kel","Her kelimenin anlamı bir dokunuş uzakta","Çocuk bilmediği kelimeye dokunur, açıklaması kelimenin altında açılır. Metnin geçtiği ilk dört sayfada "+e.kelime+" farklı kelime açıklandı.","kelime","Kelimeleri gör",3],
   [5,"50% 88%","r-etk","Okurken küçük duraklar","Karakterlerle tanışma, küçük bir soru, “ZO neden ötmedi?” tahmini ve olay sıralama. İlk sayfalarda dört durak var; hiçbiri okumayı kesmez.","etk:4","Tahmin durağını aç",4],
   [37,"50% 90%","r-soru","Kitap bitince "+V.soru.length+" soru","Çoktan seçmeli, eşleştirme, sıralama, boşluk doldurma, yazılı ve sesli yanıt. Sonuç tek bir puan değil, altı okuma becerisine göre çıkar.","sorular","Soruları aç",SON]
