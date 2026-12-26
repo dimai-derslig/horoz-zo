@@ -19,31 +19,23 @@ svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-lin
 .ok{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:#fff;color:var(--yesil);display:grid;place-items:center}
 .ok svg{width:28px}
 .ok:disabled{opacity:.35;cursor:default}
-.kitap{--ham:min(calc((100vw - 170px)/2),calc((100vh - 325px)*.917),660px);--g:var(--ham);position:relative;display:flex;perspective:2600px;filter:drop-shadow(0 10px 12px rgba(40,60,50,.28));z-index:2}
-/* sayfa genişliği 22 dilime tam bölünsün ki dilimler arasında çizgi kalmasın */
-@supports(width:round(down,9px,2px)){.kitap{--g:round(down,var(--ham),22px)}}
+.kitap{--ham:min(calc((100vw - 170px)/2),calc((100vh - 325px)*.917),660px);--g:var(--ham);position:relative;display:flex;isolation:isolate;z-index:2}
+.kitap::before{content:"";position:absolute;inset:0;z-index:-1;box-shadow:0 10px 22px rgba(40,60,50,.3);transition:left .5s 1s}
+.kitap.kapali::before{left:50%;transition:left .3s}.kitap.tekli::before{left:0;transition:none}
 .yaprak{width:var(--g);aspect-ratio:861/939}
 .yaprak{position:relative;background:#fff;overflow:hidden}
 .yaprak.bos{visibility:hidden}
 .kitap{transition:translate 1.2s cubic-bezier(.45,.05,.3,1)}
 .kitap.kapali{translate:-25% 0}.kitap.kapali .sol{visibility:hidden}
 .kitap.tekli{translate:none;transition:none}.kitap.tekli .sol{display:none}
-.yaprak img,.tam img{width:100%;height:100%;display:block;object-fit:cover}
+.yaprak img{width:100%;height:100%;display:block;object-fit:cover}
 .sol::after,.sag::after{content:"";position:absolute;inset:0;pointer-events:none}
 .sol::after{background:linear-gradient(to left,rgba(0,0,0,.2),transparent 7%)}
 .sag::after{background:linear-gradient(to right,rgba(0,0,0,.2),transparent 7%)}
 .kapali .sag::after,.tekli .yaprak::after{display:none}
-/* çevrilen yaprak: iç içe dikey dilimler, her biri bir öncekine göre biraz döner; yaprak kâğıt gibi kıvrılır */
-.donen{position:absolute;top:0;right:0;width:var(--g);height:100%;transform-style:preserve-3d;z-index:4;pointer-events:none}
-.dilim{position:absolute;top:0;left:var(--d);width:var(--d);height:100%;transform-style:preserve-3d;transform-origin:0 50%}
-.donen>.dilim{left:0}
-.yuz{position:absolute;top:0;bottom:0;left:0;right:-1.5px;overflow:hidden;backface-visibility:hidden}
-.yuz.ark{left:-1.5px;right:0;transform:rotateY(180deg)}
-.tam{position:absolute;top:0;width:var(--g);height:100%}
-.tam:empty{background:#fff}
-.yuz i{position:absolute;inset:0}
-.golge{position:absolute;inset:0;z-index:3;pointer-events:none}
-.donen[hidden],.golge[hidden]{display:none}
+/* çevrilen yaprak tuvale çizilir (kitap.js: kivir) */
+.donen{position:absolute;z-index:4;pointer-events:none}
+.donen[hidden]{display:none}
 .son{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;padding:8%;text-align:center;background:#fff}
 .son img{width:46%;height:auto}
 .son h2{font-size:clamp(20px,2.4vw,34px)}
