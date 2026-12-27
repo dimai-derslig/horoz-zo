@@ -320,7 +320,7 @@ function bolumKur(b){var s=TH;s.bolum=b;s.gecis=false;
     gorevYaz('1 / 3','Süpürgeyi sürükleyip yaprakları süpürelim.');ilerleme(0,'Temizlik');}
   else if(b===1){s.esya=ESYA.map(function(e,i){return {tur:e.tur,ad:e.ad,ev:i,x:0,y:0,yer:-1};});s.yerlesen=0;
     gorevYaz('2 / 3','Habercileri ve kamerayı yerleştirelim.');ilerleme(0,'Tören alanı');}
-  else{s.ibre=0;s.cal=0;gorevYaz('3 / 3','Alarmın sarı ibresini 6’ya çevirelim.');ilerleme(null);}}
+  else{s.ibre=-Math.PI/2;s.cal=0;gorevYaz('3 / 3','Saatin akrebini 6’ya çevirelim.');ilerleme(null);}}
 var OYUN={
   basla:function(yeniden){TH=kurTH();bolumKur(0);
     if(yeniden){oyunuAc();return;}
@@ -340,7 +340,7 @@ var OYUN={
         if(s.yerlesen===ESYA.length){s.gecis=true;var t0=yer27(0);konusTH({x:t0.x-70,y:0,by:t0.y-250},'Kameralar hazır!\nHaberi bekliyoruz.',2.6,{kalin:true});SES.bitti();sonra(gece,2800);}}
       else{SES.dus();tost(e.x>sx27()-40?'Sahnedeki soluk şekline taşıyalım.':e.ad+' başka bir yerde duracak.',1800);e.donus=true;}}
     if(s.bolum===2&&s.ibreTut){s.ibreTut=false;var fark=Math.abs(((s.ibre-Math.PI)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
-      if(fark<.3){s.ibre=Math.PI;alarmKuruldu();}else tost('Güneş doğarken saat 6 olur. İbreyi 6’ya getirelim.',2400);}},
+      if(fark<.3){s.ibre=Math.PI;alarmKuruldu();}else tost('Güneş doğarken saat 6 olur. Akrebi 6’ya getirelim.',2400);}},
   guncelle:function(dt){var s=TH;s.t+=dt;
     s.yaprak.forEach(function(y){if(y.gitti){y.x+=y.vx*dt;y.y+=y.vy*dt;y.vx*=.96;y.vy*=.96;y.r+=dt*8;y.a-=dt*1.3;}});
     if(s.bolum===1)s.esya.forEach(function(e){if(e.donus){var v=ev27(e.ev);e.x+=(v.x-e.x)*Math.min(1,dt*8);e.y+=(v.y-e.y)*Math.min(1,dt*8);if(Math.hypot(e.x-v.x,e.y-v.y)<3)e.donus=false;}});
@@ -408,12 +408,10 @@ function saatSahnesi(){var s=TH,k=s.gunes;
   [-1,1].forEach(function(y){g.save();g.rotate(y*.7);el(0,-SAAT.r-18,44,30);dol('#E8B52A');g.restore();});
   el(0,0,SAAT.r,SAAT.r);dol('#E5412B',CZ,6);el(0,0,SAAT.r-22,SAAT.r-22);dol('#FFFBEF',CZ,3);
   g.fillStyle='#1F3A5F';g.font='800 34px '+F;g.textAlign='center';g.textBaseline='middle';for(i=1;i<=12;i++){var u=i/12*Math.PI*2;g.fillText(String(i),Math.sin(u)*(SAAT.r-52),-Math.cos(u)*(SAAT.r-52));}
-  // akrep ve yelkovan gece saatini gösterir (21.00)
-  g.lineCap='round';g.strokeStyle='#1F3A5F';g.lineWidth=10;g.beginPath();g.moveTo(0,0);g.lineTo(Math.sin(-Math.PI/2)*70,-Math.cos(-Math.PI/2)*70);g.stroke();
-  g.lineWidth=7;g.beginPath();g.moveTo(0,0);g.lineTo(0,-110);g.stroke();
-  // sarı alarm ibresi
-  var a=s.ibre,ux=Math.sin(a),uy=-Math.cos(a);g.strokeStyle='#F2B705';g.lineWidth=8;g.beginPath();g.moveTo(0,0);g.lineTo(ux*SAAT.r*.78,uy*SAAT.r*.78);g.stroke();
-  var p=s.cal>0||s.ibreTut?0:(.5+Math.sin(s.t*5)*.5);el(ux*SAAT.r*.78,uy*SAAT.r*.78,20+p*6,20+p*6);dol('#FCD638',CZ,3);
+  // yelkovan 12'de; akrep sürüklenir
+  g.lineCap='round';g.strokeStyle='#1F3A5F';g.lineWidth=7;g.beginPath();g.moveTo(0,0);g.lineTo(0,-110);g.stroke();
+  var a=s.ibre,ux=Math.sin(a),uy=-Math.cos(a),bo=SAAT.r*.46;g.lineWidth=12;g.beginPath();g.moveTo(0,0);g.lineTo(ux*bo,uy*bo);g.stroke();
+  var p=s.cal>0||s.ibreTut?0:(.5+Math.sin(s.t*5)*.5);el(ux*bo,uy*bo,17+p*5,17+p*5);dol('#FCD638',CZ,3);
   el(0,0,12,12);dol('#1F3A5F',false);
   if(s.cal<=0){g.globalAlpha=.25+.25*Math.sin(s.t*3);el(0,SAAT.r-52,30,30);g.fillStyle='#2FB36B';g.fill();g.globalAlpha=1;}
   g.restore();

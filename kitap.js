@@ -57,17 +57,20 @@ function bosluk(k,q,bitti){
     else{hata=true;g.textContent="Bu kelime buraya uymuyor.";}};
 }
 function sesKaydi(k){                                                              /* kayıt yalnız bu cihazda, pencere kapanana dek durur */
-  var g=k.querySelector(".kayit"),b=g.querySelector("button"),n=g.querySelector("p");
+  var g=k.querySelector(".kayit"),b=g.querySelector("button"),n=g.querySelector(".geri");
   if(kayit){kayit.stop();return;}
   if(!navigator.mediaDevices||!window.MediaRecorder){n.textContent="Bu tarayıcı ses kaydını desteklemiyor.";return;}
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(ak){
     var c=[],r=kayit=new MediaRecorder(ak);r.ondataavailable=function(e){c.push(e.data);};
-    r.onstop=function(){ak.getTracks().forEach(function(t){t.stop();});kayit=null;b.textContent="Yeniden kaydet";n.textContent="Kaydın hazır, dinleyebilirsin.";
+    r.onstop=function(){clearInterval(say);sure.textContent="";ak.getTracks().forEach(function(t){t.stop();});kayit=null;b.textContent="Yeniden kaydet";n.textContent="Kaydın hazır, dinleyebilirsin.";
       var a=g.querySelector("audio")||g.appendChild(document.createElement("audio"));a.controls=true;a.src=URL.createObjectURL(new Blob(c,{type:r.mimeType}));};
     r.start();b.textContent="Kaydı bitir";n.textContent="Dinliyorum…";
+    /* kayıt en çok 60 saniye; süre dolunca kendi durur */
+    var sure=g.querySelector(".sure"),bas=Date.now(),say=setInterval(yazSure,250);yazSure();
+    function yazSure(){var sn=Math.min(60,Math.floor((Date.now()-bas)/1000));sure.textContent=sn+" / 60 saniye";if(sn>=60&&r.state==="recording")r.stop();}
   }).catch(function(){n.textContent="Mikrofon açılamadı. Tarayıcıdan izin verip yeniden dene.";});
 }
-var KAYIT='<div class="kayit"><button type="button" class="git" data-kayit="1" style="--r:var(--mavi)">Sesli anlat</button><p class="geri" role="status"></p></div>';
+var KAYIT='<div class="kayit"><button type="button" class="git" data-kayit="1" style="--r:var(--mavi)">Sesli anlat</button><p class="sure"></p><p class="geri" role="status"></p></div>';
 function sorular(){
   var n=0,puan={},Q=V.soru;Z.ac("Kitap sonu soruları","");
   function goster(){
@@ -75,7 +78,7 @@ function sorular(){
     var y=$("q");function bitti(d){var p=puan[q.b]=puan[q.b]||[0,0];p[1]++;if(d)p[0]++;}
     tik=null;
     if(q.t==="esle")esle(y,q,bitti);else if(q.t==="sirala")sirala(y,q,bitti);else if(q.t==="bosluk")bosluk(y,q,bitti);
-    else if(q.t==="yazi")y.innerHTML='<label class="soru" for="yz" style="display:block">'+esc(q.s)+'</label><textarea id="yz">'+esc(K.sonyazi||"")+"</textarea>";
+    else if(q.t==="yazi")y.innerHTML='<label class="soru" for="yz" style="display:block">'+esc(q.s)+'</label><textarea id="yz" maxlength="100" aria-describedby="yzn">'+esc(K.sonyazi||"")+'</textarea><p class="sayac" id="yzn"></p>',($("yz").oninput=function(){$("yzn").textContent=$("yz").value.length+" / 100 karakter";})();
     else if(q.t==="ses")y.innerHTML='<p class="soru">'+esc(q.s)+"</p>"+KAYIT;
     else secenek(y,q,bitti);
     var t=tik;tik=function(b){if(b.dataset.sonra){var yz=$("yz");if(yz){K.sonyazi=yz.value.trim();sakla();}if(kayit)kayit.stop();n++;P.scrollTop=0;n<Q.length?goster():sonuc();}else if(b.dataset.kayit)sesKaydi(y);else if(t)t(b);};

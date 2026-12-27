@@ -117,6 +117,7 @@ function tren(){
   var kok=k.firstChild,ray=kok.querySelector(".ray"),g=kok.querySelector(".geri"),bos=kok.querySelector(".bos");
   tasima(kok,function(b){if(+b.dataset.p!==n){b.classList.add("salla");setTimeout(function(){b.classList.remove("salla");},450);g.textContent="Bu olay daha sonra oluyor. Ondan önce ne oldu?";return;}
     n++;b.disabled=true;b.classList.add("vagon");kok.querySelector(".vagonlar").appendChild(b);bos.textContent=n+1;ray.scrollLeft=ray.scrollWidth;
+    Z.cal("ses/"+(n<TREN.length?"vagon":"tren")+".mp3");
     if(n<TREN.length)g.textContent="Vagon takıldı. Sonra ne oldu?";else{bos.remove();kok.classList.add("tamam");ray.scrollLeft=0;g.textContent="Tren hazır! Şimdi vagonlara bakarak hikâyeyi baştan sona anlat.";Z.tamam("tren");}});
 }
 function karsila(kok,resim,ses,soz){kok.insertAdjacentHTML("afterbegin",'<div class="karsila"><img src="'+G(resim)+'" alt=""><p>'+esc(soz)+'</p><button type="button" aria-label="Yeniden dinle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500zM15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/></svg></button></div>');
