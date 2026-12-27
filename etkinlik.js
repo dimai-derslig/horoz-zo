@@ -99,7 +99,7 @@ var S={
   s20:{s:"“Kalbi kırılmak” ne demek?",c:["Çok heyecanlanmak","Üzülmek, incinmek","Kalbinin hastalanması"],d:1,tekrar:1,ipucu:"ZO en sevdiği görevi kaybedebileceğini duyunca ne hissetti?"},
   s22:{s:"Hangisi Gıdak Hanım’ın özelliklerinden biri değildir?",c:["Çalışkan olması","Yumurtalarının çift sarılı olması","İyi yumurtalar için uykusuz kalması"],d:2,tekrar:1,ipucu:"Bu özellik kitapta anlatılıyor. Anlatılmayanı bul."},
   s26:{s:"Hangi karakterler çiftlikte haber yapmak için gelmiştir?",c:["Tilki ve zürafa","Tavuk ve horoz","Zürafa ve kedi"],d:0,tekrar:1,ipucu:"Kameralarını kuranlar kimlerdi?"},
-  s33:{s:"Çilli’nin sorumluluk karnesi nasıl görünüyor olabilir?",c:["","",""],r:[mini("p-zo","Horoz ZO",3),mini("p-cilli","Çilli",2),mini("p-cilli","Çilli",8)],d:2,tekrar:1,ipucu:"Fotoğrafa ve yıldızlara bak: Karne kimin, kaç yıldızı var?",dogruNot:"Doğru! Çilli’nin karnesi baştan sona yıldızlarla dolu."}
+  s33:{s:"Çilli’nin sorumluluk karnesi nasıl görünüyor olabilir?",c:["","",""],r:[mini("p-cilli","Çilli",3),mini("p-cilli","Çilli",2),mini("p-cilli","Çilli",8)],d:2,tekrar:1,ipucu:"Yıldızlara bak: Çilli her görevini zamanında yapar.",dogruNot:"Doğru! Çilli’nin karnesi baştan sona yıldızlarla dolu."}
 };
 function tanis(){Z.ac("Yeni karakterlerle tanıştın",'<div class="kisiler">'+V.karakter.slice(0,2).map(function(c){return'<div class="kisi"><div class="'+(c.res.length>1?"grup":"")+'">'+c.res.map(function(r){return'<img src="kr/'+r+'.webp" alt="">';}).join("")+"</div><p><b>"+esc(c.ad)+"</b><br>"+esc(c.tanim)+"</p></div>";}).join("")+"</div>");Z.tamam("tanis");}
 function olay(){var k=Z.ac("Olayları sırala");Z.sirala(k,{s:e8.soru,dizi:e8.dizi,kar:e8.karisik},function(){Z.tamam("olay");});}

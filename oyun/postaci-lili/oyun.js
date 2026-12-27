@@ -299,8 +299,8 @@ function uykuBulutu(x,y,s,a){g.save();g.globalAlpha=a==null?.9:a;g.translate(x,y
    Çarpınca oyun bitmez, Lili biraz sendeler. Yol boyunca ateş böcekleri ışık verir. Puan yoktur. */
 var L=null,SURE=55,HIZ=250;
 function liliKur(){return {x:300,y:330,vy:0,t:0,kanat:0,koru:0,sendele:0,mesafe:0,ag:[],bocek:[],parca:[],konusma:[],sonAg:600,faz:'ucus',sonT:0,bilge:null,ilk:true};}
-function agEkle(x){var bosluk=sinir(250-L.mesafe/HIZ*1.4,195,250),orta=170+bosluk/2+Math.random()*(400-bosluk);
-  L.ag.push({x:x,orta:orta,bosluk:bosluk,renk:['#6DB46A','#7C93D6','#9B86CF','#4FB7A6'][L.ag.length%4],bayku:Math.random()<.3});
+function agEkle(x){var bosluk=sinir(250-L.mesafe/HIZ*1.4,195,250),orta=125+bosluk/2+Math.random()*(365-bosluk);
+  L.ag.push({x:x,orta:orta,bosluk:bosluk,tur:(L.agSay=(L.agSay||0)+1)%2?'yesil':'mavi',bayku:Math.random()<.3});
   if(Math.random()<.8)for(var i=0;i<3;i++)L.bocek.push({x:x+150+i*40,y:orta+(i-1)*30,faz:Math.random()*6,alindi:false});}
 function konusL(kim,metin,sure,ops){L.konusma=L.konusma.filter(function(k){return k.kim!==kim;});L.konusma.push({kim:kim,metin:metin,t:sure||2.4,ops:ops||{}});}
 var OYUN={
@@ -364,17 +364,17 @@ function geceArka(m){
     g.lineTo(VX0+VW,ZEM);g.closePath();g.fill();});
   g.fillStyle='#1B3A33';g.fillRect(VX0,ZEM,VW,H-ZEM+2);g.strokeStyle='#0E1F1B';g.lineWidth=3;g.beginPath();g.moveTo(VX0,ZEM);g.lineTo(VX0+VW,ZEM);g.stroke();
 }
-function agCiz(a){var ust=a.orta-a.bosluk/2,alt=a.orta+a.bosluk/2,x=a.x;g.save();g.shadowColor='rgba(255,236,160,.85)';g.shadowBlur=22;
-  // üstten sarkan ters damla biçimli ağaç
-  g.beginPath();g.moveTo(x-66,-10);g.bezierCurveTo(x-80,ust-120,x-46,ust+6,x,ust+4);g.bezierCurveTo(x+46,ust+6,x+80,ust-120,x+66,-10);g.closePath();g.fillStyle=a.renk;g.fill();g.lineWidth=3;g.strokeStyle='#0E1F1B';g.stroke();
-  g.strokeStyle='rgba(255,255,255,.12)';g.beginPath();g.moveTo(x-22,ust-40);g.quadraticCurveTo(x-36,ust-110,x-30,ust-180);g.stroke();g.lineWidth=3;g.strokeStyle='#0E1F1B';
-  // alttan yükselen damla biçimli ağaç
-  g.fillStyle='#4A3424';g.fillRect(x-12,alt+60,24,ZEM-alt-60);
-  g.beginPath();g.moveTo(x-66,ZEM-10);g.bezierCurveTo(x-80,alt+120,x-46,alt-6,x,alt-4);g.bezierCurveTo(x+46,alt-6,x+80,alt+120,x+66,ZEM-10);g.closePath();g.fillStyle=a.renk;g.fill();g.stroke();g.restore();
+/* y: resmin alt kenarı, b: çizimin yüksekliği, o: yatayda x'e gelen oran; çok kısa ağaç cılız kalmasın diye en az 100 birim geniş */
+function agResim(ad,x,y,b,o,dal){var im=resim('img/'+ad);if(!hazir(im))return;var k=b/520,w=(im.naturalWidth-28)*k,kx=k;if(ad==='ag-yesil'&&w<112)kx=k*112/w;
+  g.drawImage(im,x-((im.naturalWidth-28)*o+14)*kx,y-b-14*k,im.naturalWidth*kx,im.naturalHeight*k);}
+['ag-yesil','ag-mavi','dal-yesil','dal-mavi'].forEach(function(a){resim('img/'+a);});
+function agCiz(a){var ust=a.orta-a.bosluk/2,alt=a.orta+a.bosluk/2,x=a.x;
+  // üstten sarkan dal: ucu geçidin üst sınırında; alttan yükselen ağaç: tepesi alt sınırda, kökü yerde
+  agResim('dal-'+a.tur,x,ust+6,ust+22,a.tur==='yesil'?.54:.47,true);
+  var b=ZEM+8-alt;if(a.tur==='mavi'){agResim('ag-mavi',x-37,ZEM+4,b*.8,.5);agResim('ag-mavi',x+38,ZEM+4,b*.7,.5);agResim('ag-mavi',x,ZEM+8,b,.5);}else agResim('ag-yesil',x,ZEM+8,b,.5);
   // geçit: iki ucunda yanıp sönen fener, arası açık yol
   var par=.55+.45*Math.abs(Math.sin(L.t*3+x*.01));g.save();g.globalAlpha=.16*par;g.fillStyle='#FFF1A8';g.fillRect(x-40,ust+10,80,alt-ust-20);g.restore();
   [ust+14,alt-14].forEach(function(fy){g.save();g.globalAlpha=.35*par;el(x,fy,22,22);g.fillStyle='#FFE27A';g.fill();g.restore();el(x,fy,8,8);g.fillStyle='#FFF6C8';g.fill();});
-  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=3;g.beginPath();g.moveTo(x-20,alt+40);g.quadraticCurveTo(x-34,alt+110,x-28,alt+180);g.stroke();
   if(a.bayku){var by=alt+70;el(x,by,22,26);g.fillStyle='#8A6A4A';g.fill();g.lineWidth=2.5;g.strokeStyle='#2B1D14';g.stroke();var ac=Math.sin(L.t*2+x)>-.8;
     [-9,9].forEach(function(o){el(x+o,by-6,7,7);g.fillStyle='#FCE58A';g.fill();g.stroke();if(ac){el(x+o,by-6,3,3);g.fillStyle='#2B1D14';g.fill();}});
     g.beginPath();g.moveTo(x-4,by+3);g.lineTo(x+4,by+3);g.lineTo(x,by+9);g.closePath();g.fillStyle='#F3A43A';g.fill();}

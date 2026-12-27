@@ -48,15 +48,12 @@ var SES={
   kaydir:function(){gurultu(.4,.25,500);},
   oturdu:function(){ton(520,.09,'sine',.16);ton(780,.14,'sine',.16,0,.08);},
   zil:function(sure){var a=ac();if(!a)return;for(var i=0;i<sure*14;i++){ton(i%2?1760:2350,.08,'square',.045,0,i/14);ton(i%2?3520:4700,.06,'sine',.03,0,i/14);}},
-  horoz:function(){var a=ac();if(!a)return;var t=a.currentTime;var o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),fl=a.createBiquadFilter();o.type='sawtooth';o2.type='square';fl.type='lowpass';fl.frequency.value=2400;
-    var F=[[0,480],[.18,720],[.32,660],[.5,700],[.62,980],[1.05,940],[1.35,620]];F.forEach(function(p,i){if(i===0){o.frequency.setValueAtTime(p[1],t);o2.frequency.setValueAtTime(p[1]*1.005,t);}else{o.frequency.linearRampToValueAtTime(p[1],t+p[0]);o2.frequency.linearRampToValueAtTime(p[1]*1.005,t+p[0]);}});
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.05);g.gain.setValueAtTime(.09,t+.28);g.gain.exponentialRampToValueAtTime(.03,t+.34);g.gain.exponentialRampToValueAtTime(.1,t+.45);g.gain.setValueAtTime(.1,t+1.15);g.gain.exponentialRampToValueAtTime(.0001,t+1.45);
-    var lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=7;lg.gain.value=14;lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
-    o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(a.destination);[o,o2,lfo].forEach(function(x){x.start(t);x.stop(t+1.5);});},
+  horoz:function(){HOROZ.currentTime=0;var p=HOROZ.play();if(p)p.catch(function(){});},
   bitti:function(){[523,659,784,1047].forEach(function(f,i){ton(f,.3,'triangle',.15,0,i*.12);});},
   yildiz:function(){[988,1319,1568,1976].forEach(function(f,i){ton(f,.22,'sine',.13,0,i*.08);});}
 };
 
+var HOROZ=new Audio(BASE+'../ortak/ses/horoz.mp3');HOROZ.preload='auto';HOROZ.volume=.7;
 /* ---------------- UI ---------------- */
 var gorevEl=$('#uzGorev'), gorevYazi=$('#uzGorevYazi'), tostEl=$('#uzTost'), balon=$('#uzBalon');
 function gorev(html){gorevYazi.innerHTML=html;gorevEl.classList.remove('uz-yeni');void gorevEl.offsetWidth;gorevEl.classList.add('uz-yeni');}
