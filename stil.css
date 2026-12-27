@@ -129,18 +129,20 @@ input:focus-visible,textarea:focus-visible{outline-offset:0;border-color:var(--m
 /* kapak dedektifi */
 .ded{position:relative}
 .ded-ic{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:end}
-.ded-kapak{position:relative;touch-action:none;cursor:none;overflow:hidden;border-radius:4px;max-width:calc((94vh - 230px)*.917);justify-self:end;width:100%;user-select:none;-webkit-user-select:none}
+.ded-kapak{position:relative;touch-action:none;cursor:crosshair;overflow:hidden;border-radius:4px;max-width:calc((94vh - 290px)*.917);justify-self:end;width:100%;user-select:none;-webkit-user-select:none}
 .ded-kapak>img{width:100%;display:block;pointer-events:none}
-.nes{position:absolute;translate:-50% -50%;aspect-ratio:1;border:0;border-radius:50%;background:none;padding:0;cursor:none}
-.nes:disabled{border:4px solid var(--yesil)}
-.mercek{position:absolute;z-index:8;border-radius:50%;border:9px solid #7a4320;background-color:#fff;background-repeat:no-repeat;pointer-events:none;box-shadow:0 8px 16px rgba(0,0,0,.35)}
+.nes{position:absolute;border:0;background:none;padding:0;pointer-events:none;outline:0!important}
+.ded-kapak svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:none;stroke-width:2px;stroke-linejoin:round}.ded-kapak polygon{vector-effect:non-scaling-stroke}
+.secik{stroke:#f2b200;stroke-width:3px;fill:rgba(255,220,90,.28)}.alindi{stroke:var(--yesil);fill:rgba(255,255,255,.25)}
+.mercek{position:absolute;z-index:8;border-radius:50%;border:9px solid #7a4320;background:#eef8fd center/contain no-repeat content-box border-box;pointer-events:none;box-shadow:0 8px 16px rgba(0,0,0,.35)}
 .mercek[hidden]{display:none}
 .mercek::after{content:"";position:absolute;left:86%;top:86%;width:19px;height:66%;background:#7a4320;border-radius:0 0 9px 9px;transform-origin:50% 0;rotate:-45deg;translate:-6px -6px}
 .buldu{border-color:#f2b200}.buldu::after{background:#f2b200}
-.ded-kumes{position:relative;max-width:400px}.ded-kumes>img{width:100%;display:block}
+.ded-kumes{position:relative;max-width:min(400px,calc((94vh - 290px)*.8))}.ded-kumes>img{width:100%;display:block}
 .konan{position:absolute;left:2%;right:2%;bottom:20%;display:flex;justify-content:center;gap:3%}
 .kon{border:0;background:none;padding:0;width:32%;font-weight:800;line-height:1.1}
-.kon i{display:block;aspect-ratio:1;border-radius:50%;border:4px solid var(--yesil);background-color:#fff;background-clip:padding-box;background-origin:padding-box;background-repeat:no-repeat}
+.kon i{display:block;aspect-ratio:1;border-radius:50%;border:4px solid var(--yesil);background:#eef8fd center/contain no-repeat content-box border-box;padding:8%}
+.ded .geri{min-height:3.2em}
 .kon span:not(:empty){display:block;background:#fff;border-radius:8px;padding:5px 2px 2px;margin-top:4px;font-size:17px}
 
 /* kim seslendi */
@@ -196,7 +198,7 @@ label.soru{display:block;margin-bottom:8px}
 #basim{display:none}
 
 @media(max-width:900px){.kartlar{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){
+@media(max-width:760px){.ded .geri{min-height:5em}
   .kapak{grid-template-columns:1fr;padding:22px 20px 40px;gap:24px}.kapak>img{justify-self:center;max-width:300px}.kapak h1{font-size:40px}.kapak p{font-size:19px;margin:12px 0 22px}
   .bol{padding:46px 18px 54px}.kartlar{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 16px}.kart b{font-size:19px}.kart>span:not(.res):not(.ayrac){font-size:16px}
   .ayrac{font-size:24px;min-width:52px;padding:10px 6px 17px;left:8px}.yil{width:50px;height:50px;top:-12px;right:-6px}
@@ -222,6 +224,6 @@ label.soru{display:block;margin-bottom:8px}
 .tas:disabled{pointer-events:none}   /* kapalı düğme tıklamayı yutar; yer altındaki tıklamayı almalı */
 .yumurtali .yuva .tas{border:0!important;background:none!important}
 .vagonlar{align-items:stretch}
-@media(max-width:760px){.ded-kumes{min-height:440px}.ded-kumes>img{flex:none}.kimdir .yer{grid-template-columns:46px minmax(0,1fr);font-size:13.5px;overflow-wrap:anywhere}.kimdir .yuva{width:46px}}
+@media(max-width:760px){.ded .geri{min-height:5em}.ded-kumes{min-height:440px}.ded-kumes>img{flex:none}.kimdir .yer{grid-template-columns:46px minmax(0,1fr);font-size:13.5px;overflow-wrap:anywhere}.kimdir .yuva{width:46px}}
 .sayac{text-align:right;font-size:17px;margin:4px 4px 0}
 .sure{margin:10px 0 0;font-weight:700}.sure:empty{display:none}

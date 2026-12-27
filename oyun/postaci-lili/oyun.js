@@ -299,17 +299,28 @@ function uykuBulutu(x,y,s,a){g.save();g.globalAlpha=a==null?.9:a;g.translate(x,y
    Çarpınca oyun bitmez, Lili biraz sendeler. Yol boyunca ateş böcekleri ışık verir. Puan yoktur. */
 var L=null,SURE=55,HIZ=250;
 function liliKur(){return {x:300,y:330,vy:0,t:0,kanat:0,koru:0,sendele:0,mesafe:0,ag:[],bocek:[],parca:[],konusma:[],sonAg:600,faz:'ucus',sonT:0,bilge:null,ilk:true};}
-function agEkle(x){var bosluk=sinir(250-L.mesafe/HIZ*1.4,195,250),orta=125+bosluk/2+Math.random()*(365-bosluk);
-  L.ag.push({x:x,orta:orta,bosluk:bosluk,tur:(L.agSay=(L.agSay||0)+1)%2?'yesil':'mavi',bayku:Math.random()<.3});
-  if(Math.random()<.8)for(var i=0;i<3;i++)L.bocek.push({x:x+150+i*40,y:orta+(i-1)*30,faz:Math.random()*6,alindi:false});}
+/* Engel yalnız yerden yükselen ağaçtır. parca: [x kayması, boy, en]; tepe: ağacın en üst noktası; ed: x'ten taç kenarına uzaklık */
+var EN_YESIL=264/520,EN_MAVI=122/520;
+function agEkle(){var o=L.ag[L.ag.length-1],n=L.agSay=(L.agSay||0)+1,b=270,i;
+  if(o){do{b=220+Math.random()*215;}while(Math.abs(b-o.boy)<65);}
+  var a={boy:b,tepe:ZEM+8-b,tur:n%2?'yesil':'mavi',bayku:Math.random()<.3};
+  if(a.tur==='yesil'){var w=sinir(b*EN_YESIL,120,205);a.parca=[[0,b,w]];a.ed=w/2;}
+  else{a.parca=[[-b*.17-8,b*.74,b*.74*EN_MAVI],[b*.17+8,b*.6,b*.6*EN_MAVI],[0,b,b*EN_MAVI]];a.ed=b*.17+8+b*.37*EN_MAVI;}
+  if(!o)a.x=900;else{var ara=390+Math.random()*90;a.x=o.x+o.ed+ara+a.ed;
+    /* böcekler iki ağacın tam ortasında, aşağı sarkan bir yay */
+    var orta=o.x+o.ed+ara/2,dip=Math.min(ZEM-120,Math.min(o.tepe,a.tepe)+185);
+    for(i=-2;i<3;i++)L.bocek.push({x:orta+i*60,y:dip-i*i*20,faz:Math.random()*6,alindi:false});}
+  L.ag.push(a);}
+/* Lili ağacın tacına değiyor mu? taç, resmin üst %72'sini kaplayan elips */
+function agDegdi(a,x,y){return a.parca.some(function(p){var rx=p[2]*.46+20,ry=p[1]*.36+18,dx=(x-a.x-p[0])/rx,dy=(y-(ZEM+8-p[1]*.64))/ry;return dx*dx+dy*dy<1;});}
 function konusL(kim,metin,sure,ops){L.konusma=L.konusma.filter(function(k){return k.kim!==kim;});L.konusma.push({kim:kim,metin:metin,t:sure||2.4,ops:ops||{}});}
 var OYUN={
-  basla:function(yeniden){L=liliKur();for(var x=900;x<1900;x+=430)agEkle(x);L.sonAg=1760;
+  basla:function(yeniden){L=liliKur();do agEkle();while(L.ag[L.ag.length-1].x<1900);
     gorevYaz('Görev','Lili’yi ağaçların arasından ormana uçuralım.');ilerleme(0,'Ormana giden yol');
     if(yeniden){oyunuAc();return;}
     kartAc({resim:'s38',sayfa:'Kitap, 38. sayfa',ust:'Postacı Lili',bas:'ZO çok hasta!',
       metin:'Postacı güvercin Lili, ZO’nun hasta ve yalnız olduğunu gördü. Bu haberi hemen ormandaki Bilge Horoz’a götürmeli.',
-      gorev:'Dokundukça Lili kanat çırpar. Ağaçlara çarpmadan uçmaya çalışalım.'});},
+      gorev:'Dokundukça Lili kanat çırpar. Ağaçların üstünden aşalım, aralarına inip ateş böceklerini toplayalım.'});},
   bas:function(){kanatCirp();},
   tus:function(ad,v){if(v&&(ad==='bosluk'||ad==='yukari'||ad==='enter'))kanatCirp();},
   guncelle:function(dt){var l=L;l.t+=dt;
@@ -321,16 +332,16 @@ var OYUN={
     l.vy+=1250*dt;l.vy=Math.min(l.vy,520);l.y+=l.vy*dt;
     if(l.y<70){l.y=70;l.vy=Math.max(0,l.vy);}if(l.y>ZEM-36){l.y=ZEM-36;l.vy=-380;carp();}
     if(l.koru>0)l.koru-=dt;if(l.sendele>0)l.sendele-=dt;
-    l.ag.forEach(function(a){a.x-=HIZ*dt;if(l.koru<=0&&Math.abs(a.x-l.x)<60){if(l.y-24<a.orta-a.bosluk/2||l.y+24>a.orta+a.bosluk/2){var ust=l.y<a.orta;l.vy=ust?220:-420;carp();}}});
-    l.ag=l.ag.filter(function(a){return a.x>VX0-200;});
+    l.ag.forEach(function(a){a.x-=HIZ*dt;if(l.koru<=0&&agDegdi(a,l.x,l.y)){l.vy=-420;carp();}});
+    l.ag=l.ag.filter(function(a){return a.x>VX0-260;});
     l.bocek.forEach(function(b){b.x-=HIZ*dt;if(!b.alindi&&Math.abs(b.x-l.x)<40&&Math.abs(b.y-l.y)<44){b.alindi=true;SES.al();for(var i=0;i<6;i++)l.parca.push({x:b.x,y:b.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,t:0,om:.6,tur:'isik'});}});
     l.bocek=l.bocek.filter(function(b){return b.x>VX0-60;});
-    var son=l.ag.length?l.ag[l.ag.length-1].x:0;if(l.t<SURE-4&&son<VX0+VW+100)agEkle(son+400+Math.random()*80);
+    var son=l.ag.length?l.ag[l.ag.length-1].x:0;if(l.t<SURE-4&&son<VX0+VW+700)agEkle();
     ilerleme(l.t/SURE,'Ormana giden yol');
-    if(l.t>=SURE&&!l.ag.some(function(a){return a.x>l.x-80&&a.x<VX0+VW;}))sonBasla();
+    if(l.t>=SURE&&!l.ag.some(function(a){return a.x>l.x-160&&a.x<VX0+VW+150;}))sonBasla();
   },
   ciz:function(){if(!L)return;var l=L;geceArka(l.mesafe);
-    l.bocek.forEach(function(b){if(b.alindi)return;var p=.6+Math.sin(l.t*6+b.faz)*.4;g.save();g.globalAlpha=.35*p;el(b.x,b.y+Math.sin(l.t*3+b.faz)*6,18,18);g.fillStyle='#F9F29A';g.fill();g.globalAlpha=1;el(b.x,b.y+Math.sin(l.t*3+b.faz)*6,5,5);g.fillStyle='#FFF9C4';g.fill();g.restore();});
+    l.bocek.forEach(function(b){if(!b.alindi)bocekCiz(b.x,b.y+Math.sin(l.t*3+b.faz)*6,l.t,b.faz);});
     l.ag.forEach(agCiz);
     if(l.bilge){bilgeCiz(l.bilge.x,ZEM,-1,l.t,l.konusma.some(function(k){return k.kim===l.bilge;}));}
     g.save();if(l.koru>0&&Math.sin(l.t*30)>0)g.globalAlpha=.5;liliCiz(l.x,l.y,l.kanat,l.faz==='son'&&l.sonT>2.2?0:sinir(l.vy/900,-.5,.6),l.sendele>0);g.restore();
@@ -342,7 +353,7 @@ var OYUN={
 function kanatCirp(){if(!L||L.faz!=='ucus')return;if(L.ilk){L.ilk=false;L.t=0;}L.vy=-430;SES.zipla();}
 function carp(){L.koru=1;L.sendele=.6;SES.carp();for(var i=0;i<8;i++)L.parca.push({x:L.x,y:L.y,vx:(Math.random()-.5)*260,vy:-Math.random()*200,t:0,om:.9,tur:'tuy'});
   if(!L.ilkCarp){L.ilkCarp=true;tost('Lili sendeledi ama yoluna devam ediyor!',2200);}}
-function sonBasla(){var l=L;l.faz='son';l.sonT=0;gorevYaz('','');ilerleme(1,'Ormana vardık!');l.bilge={x:VX0+VW+120};}
+function sonBasla(){var l=L;l.ag=l.ag.filter(function(a){return a.x<l.x;});l.bocek=[];l.faz='son';l.sonT=0;gorevYaz('','');ilerleme(1,'Ormana vardık!');l.bilge={x:VX0+VW+120};}
 function sonGuncelle(dt){var l=L;l.sonT+=dt;l.kanat+=dt*12;
   if(l.bilge.x>900)l.bilge.x-=240*dt;
   var hx=760,hy=ZEM-150,k=Math.min(1,l.sonT/2.2);l.x+=(hx-l.x)*Math.min(1,dt*2);l.y+=(hy-l.y)*Math.min(1,dt*2);l.vy=0;
@@ -364,18 +375,17 @@ function geceArka(m){
     g.lineTo(VX0+VW,ZEM);g.closePath();g.fill();});
   g.fillStyle='#1B3A33';g.fillRect(VX0,ZEM,VW,H-ZEM+2);g.strokeStyle='#0E1F1B';g.lineWidth=3;g.beginPath();g.moveTo(VX0,ZEM);g.lineTo(VX0+VW,ZEM);g.stroke();
 }
-/* y: resmin alt kenarı, b: çizimin yüksekliği, o: yatayda x'e gelen oran; çok kısa ağaç cılız kalmasın diye en az 100 birim geniş */
-function agResim(ad,x,y,b,o,dal){var im=resim('img/'+ad);if(!hazir(im))return;var k=b/520,w=(im.naturalWidth-28)*k,kx=k;if(ad==='ag-yesil'&&w<112)kx=k*112/w;
-  g.drawImage(im,x-((im.naturalWidth-28)*o+14)*kx,y-b-14*k,im.naturalWidth*kx,im.naturalHeight*k);}
-['ag-yesil','ag-mavi','dal-yesil','dal-mavi'].forEach(function(a){resim('img/'+a);});
-function agCiz(a){var ust=a.orta-a.bosluk/2,alt=a.orta+a.bosluk/2,x=a.x;
-  // üstten sarkan dal: ucu geçidin üst sınırında; alttan yükselen ağaç: tepesi alt sınırda, kökü yerde
-  agResim('dal-'+a.tur,x,ust+6,ust+22,a.tur==='yesil'?.54:.47,true);
-  var b=ZEM+8-alt;if(a.tur==='mavi'){agResim('ag-mavi',x-37,ZEM+4,b*.8,.5);agResim('ag-mavi',x+38,ZEM+4,b*.7,.5);agResim('ag-mavi',x,ZEM+8,b,.5);}else agResim('ag-yesil',x,ZEM+8,b,.5);
-  // geçit: iki ucunda yanıp sönen fener, arası açık yol
-  var par=.55+.45*Math.abs(Math.sin(L.t*3+x*.01));g.save();g.globalAlpha=.16*par;g.fillStyle='#FFF1A8';g.fillRect(x-40,ust+10,80,alt-ust-20);g.restore();
-  [ust+14,alt-14].forEach(function(fy){g.save();g.globalAlpha=.35*par;el(x,fy,22,22);g.fillStyle='#FFE27A';g.fill();g.restore();el(x,fy,8,8);g.fillStyle='#FFF6C8';g.fill();});
-  if(a.bayku){var by=alt+70;el(x,by,22,26);g.fillStyle='#8A6A4A';g.fill();g.lineWidth=2.5;g.strokeStyle='#2B1D14';g.stroke();var ac=Math.sin(L.t*2+x)>-.8;
+/* x: ağacın ortası, y: kökü, b: boyu, w: eni; resimde çevre ışıltısı için 14 px pay var */
+function agResim(ad,x,y,b,w){var im=resim('img/'+ad);if(!hazir(im))return;var k=b/520,kx=w/(im.naturalWidth-28);g.drawImage(im,x-w/2-14*kx,y-b-14*k,im.naturalWidth*kx,im.naturalHeight*k);}
+['ag-yesil','ag-mavi'].forEach(function(a){resim('img/'+a);});
+/* ateş böceği: ışıklı kuyruk, koyu gövde, çırpan iki kanat */
+function bocekCiz(x,y,t,faz){var p=.6+Math.sin(t*6+faz)*.4,k=.5+Math.sin(t*26+faz)*.35;g.save();g.translate(x,y);
+  g.globalAlpha=.3*p+.1;el(-5,4,25,25);g.fillStyle='#F9F29A';g.fill();g.globalAlpha=1;g.rotate(-.35);g.lineWidth=2;g.strokeStyle='#2B1D14';
+  el(-8,2,8,6.5);g.fillStyle='#FFF27A';g.fill();g.stroke();el(3,0,7,5.5);g.fillStyle='#7A4A2A';g.fill();g.stroke();el(11,-1,4.5,4.5);g.fillStyle='#2B1D14';g.fill();
+  g.beginPath();g.moveTo(13,-4);g.quadraticCurveTo(16,-10,20,-10);g.stroke();
+  g.fillStyle='rgba(255,255,255,.85)';g.lineWidth=1.5;[-.5,.35].forEach(function(a){g.save();g.translate(1,-4);g.rotate(a-k*.5);el(-2,-9,4.5,10);g.fill();g.stroke();g.restore();});g.restore();}
+function agCiz(a){var x=a.x;a.parca.forEach(function(p,i){agResim('ag-'+a.tur,x+p[0],ZEM+(i<2&&a.tur==='mavi'?4:8),p[1],p[2]);});
+  if(a.bayku){var by=a.tepe+a.boy*.4;el(x,by,22,26);g.fillStyle='#8A6A4A';g.fill();g.lineWidth=2.5;g.strokeStyle='#2B1D14';g.stroke();var ac=Math.sin(L.t*2+x)>-.8;
     [-9,9].forEach(function(o){el(x+o,by-6,7,7);g.fillStyle='#FCE58A';g.fill();g.stroke();if(ac){el(x+o,by-6,3,3);g.fillStyle='#2B1D14';g.fill();}});
     g.beginPath();g.moveTo(x-4,by+3);g.lineTo(x+4,by+3);g.lineTo(x,by+9);g.closePath();g.fillStyle='#F3A43A';g.fill();}
 }
